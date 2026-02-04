@@ -1,0 +1,141 @@
+# Firebase Setup Guide for Chat Application
+
+This guide will walk you through setting up Firebase for your Flutter chat application.
+
+## Step 1: Create Firebase Project
+
+1. Go to [Firebase Console](https://console.firebase.google.com/)
+2. Click **"Add project"**
+3. Enter project name: `messsge-chat-app` (or your preferred name)
+4. Click **Continue**
+5. Disable Google Analytics (optional for this project)
+6. Click **Create project**
+7. Wait for project creation, then click **Continue**
+
+---
+
+## Step 2: Enable Phone Authentication
+
+1. In Firebase Console, click **Authentication** in left sidebar
+2. Click **Get started**
+3. Go to **Sign-in method** tab
+4. Click on **Phone** provider
+5. Toggle **Enable**
+6. Click **Save**
+
+> [!NOTE]
+> For testing, you can add test phone numbers in the "Phone numbers for testing" section to avoid SMS charges.
+
+---
+
+## Step 3: Set Up Firestore Database
+
+1. Click **Firestore Database** in left sidebar
+2. Click **Create database**
+3. Select **Start in test mode** (we'll add security rules later)
+4. Choose your preferred location (closest to your users)
+5. Click **Enable**
+
+---
+
+## Step 4: Set Up Firebase Storage
+
+1. Click **Storage** in left sidebar
+2. Click **Get started**
+3. Start in **test mode**
+4. Use same location as Firestore
+5. Click **Done**
+
+---
+
+## Step 5: Add Android App to Firebase
+
+1. In Firebase Console, click the **Android icon** (⚙️ Settings > Project settings)
+2. Scroll down and click **Add app** > **Android**
+3. Enter Android package name: `com.example.messsge` (check `android/app/build.gradle` for actual package name)
+4. Enter app nickname: `Messsge Android` (optional)
+5. Leave SHA-1 blank for now (needed later for release)
+6. Click **Register app**
+7. **Download `google-services.json`**
+8. Move the file to: `d:\App_Project\Flutter\messsge\android\app\`
+9. Click **Next** through the remaining steps
+
+---
+
+## Step 6: Add iOS App to Firebase (Optional)
+
+1. In Firebase Console, click **Add app** > **iOS**
+2. Enter iOS bundle ID: `com.example.messsge` (check `ios/Runner.xcodeproj` for actual ID)
+3. Enter app nickname: `Messsge iOS` (optional)
+4. Click **Register app**
+5. **Download `GoogleService-Info.plist`**
+6. Open Xcode: `open ios/Runner.xcworkspace`
+7. Drag `GoogleService-Info.plist` into `Runner` folder in Xcode
+8. Ensure "Copy items if needed" is checked
+9. Click **Finish**
+
+---
+
+## Step 7: Verify Installation
+
+After I add the Firebase dependencies and configuration code, you can verify the setup:
+
+```bash
+cd d:\App_Project\Flutter\messsge
+flutter pub get
+flutter run
+```
+
+Check the console for "Firebase initialized successfully" message.
+
+---
+
+## Step 8: Configure Phone Authentication for Testing
+
+To test without using real phone numbers:
+
+1. Go to **Authentication** > **Sign-in method** > **Phone**
+2. Scroll to **Phone numbers for testing**
+3. Add test numbers:
+   - Phone: `+1 555-555-0001` → Code: `123456`
+   - Phone: `+1 555-555-0002` → Code: `123456`
+4. Click **Save**
+
+---
+
+## Firebase Console Quick Links
+
+After setup, you'll frequently use these sections:
+
+- **Authentication**: View registered users
+- **Firestore Database**: View/edit chat data
+- **Storage**: View uploaded profile images
+- **Rules**: Configure security rules
+
+---
+
+## Troubleshooting
+
+### Android Build Issues
+- Ensure `google-services.json` is in `android/app/` directory
+- Check that `android/build.gradle` has Google services plugin
+- Run `flutter clean && flutter pub get`
+
+### iOS Build Issues
+- Ensure `GoogleService-Info.plist` is added to Xcode project
+- Check bundle identifier matches Firebase configuration
+- Run `cd ios && pod install`
+
+### Phone Auth Not Working
+- Verify Phone authentication is enabled in Firebase Console
+- Check that you're using a valid phone number format (E.164)
+- For testing, use test phone numbers configured in Firebase
+
+---
+
+## Next Steps
+
+Once Firebase is set up:
+1. ✅ Confirm `google-services.json` is in place (Android)
+2. ✅ Confirm `GoogleService-Info.plist` is in place (iOS, if applicable)
+3. ✅ Let me know, and I'll proceed with adding Firebase dependencies and initializing the app!

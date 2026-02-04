@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "835073792896",
+    "project_id": "mymesssage",
+    "storage_bucket": "mymesssage.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:835073792896:android:660c86177d9333b94cff65",
+        "android_client_info": {
+          "package_name": "com.example.messsge"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA62n9Iw6x4ldv8OyqBDa9S17pnt_K4pZI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

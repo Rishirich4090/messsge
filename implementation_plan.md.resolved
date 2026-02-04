@@ -1,0 +1,405 @@
+# Real-Time Chat Application Implementation Plan
+
+## Overview
+
+This plan outlines the complete implementation of a secure, scalable real-time chat application using Flutter and Firebase. The app will support phone authentication with OTP, real-time messaging, user profiles, and moderation features (block/report).
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Firebase Project Setup Required**
+> Before implementation begins, you'll need to:
+>
+> 1. Create a Firebase project at [Firebase Console](https://console.firebase.google.com/)
+> 2. Enable Phone Authentication in Firebase Auth settings
+> 3. Download configuration files:
+>    - `google-services.json` for Android (place in `android/app/`)
+>    - `GoogleService-Info.plist` for iOS (place in `ios/Runner/`)
+>
+> I can guide you through this process step-by-step when you're ready.
+
+> [!NOTE]
+> **Authentication Method: Phone + OTP Only**
+> This app uses OTP-based authentication for both signup and login (no passwords required). Users will receive a verification code via SMS each time they log in.
+
+---
+
+## Proposed Changes
+
+### Phase 1: Project Setup & Dependencies
+
+#### [MODIFY] [pubspec.yaml](file:///d:/App_Project/Flutter/messsge/pubspec.yaml)
+
+Add all required Firebase and utility dependencies:
+
+- `firebase_core: ^3.8.0` - Firebase initialization
+- `firebase_auth: ^5.3.3` - Authentication
+- `cloud_firestore: ^5.5.0` - Database
+- `firebase_storage: ^12.3.6` - File storage
+- `provider: ^6.1.2` - State management
+- `image_picker: ^1.1.2` - Profile photo selection
+- `cached_network_image: ^3.4.1` - Efficient image loading
+- `intl: ^0.19.0` - Date/time formatting
+- `uuid: ^4.5.1` - Unique ID generation
+
+---
+
+### Phase 2: Core Architecture
+
+#### [NEW] [constants.dart](file:///d:/App_Project/Flutter/messsge/lib/core/constants/constants.dart)
+
+Define app-wide constants (colors, strings, validation rules).
+
+#### [NEW] [app_theme.dart](file:///d:/App_Project/Flutter/messsge/lib/core/theme/app_theme.dart)
+
+Create custom Material theme with color scheme and text styles.
+
+#### [NEW] [validators.dart](file:///d:/App_Project/Flutter/messsge/lib/core/utils/validators.dart)
+
+Input validation utilities (phone, password, required fields).
+
+#### [NEW] [date_utils.dart](file:///d:/App_Project/Flutter/messsge/lib/core/utils/date_utils.dart)
+
+Date formatting helpers for timestamps.
+
+---
+
+### Phase 3: Data Models
+
+#### [NEW] [user_model.dart](file:///d:/App_Project/Flutter/messsge/lib/models/user_model.dart)
+
+User data model with JSON serialization:
+
+```dart
+class UserModel {
+  final String userId;
+  final String phone;
+  final String name;
+  final int age;
+  final String gender;
+  final DateTime dob;
+  final String profileImageUrl;
+  final bool isBlocked;
+  final DateTime createdAt;
+}
+```
+
+#### [NEW] [chat_model.dart](file:///d:/App_Project/Flutter/messsge/lib/models/chat_model.dart)
+
+Chat conversation model:
+
+```dart
+class ChatModel {
+  final String chatId;
+  final List<String> userIds;
+  final String lastMessage;
+  final DateTime lastMessageTime;
+  final Map<String, int> unreadCount;
+}
+```
+
+#### [NEW] [message_model.dart](file:///d:/App_Project/Flutter/messsge/lib/models/message_model.dart)
+
+Individual message model:
+
+```dart
+class MessageModel {
+  final String messageId;
+  final String senderId;
+  final String text;
+  final DateTime timestamp;
+}
+```
+
+---
+
+### Phase 4: Firebase Services
+
+#### [NEW] [auth_service.dart](file:///d:/App_Project/Flutter/messsge/lib/services/auth_service.dart)
+
+Authentication service handling:
+
+- Phone number OTP verification (signup & login)
+- Verify OTP code
+- User profile creation in Firestore
+- Logout
+- Account deletion
+
+#### [NEW] [user_service.dart](file:///d:/App_Project/Flutter/messsge/lib/services/user_service.dart)
+
+User management service:
+
+- Fetch user profile by ID
+- Update user profile
+- Search users by phone/name
+- Block user (update Firestore flag)
+- Report user (create report document)
+
+#### [NEW] [chat_service.dart](file:///d:/App_Project/Flutter/messsge/lib/services/chat_service.dart)
+
+Chat and messaging service:
+
+- Create or get existing chat between two users
+- Send message (add to Firestore, update last message)
+- Real-time message stream listener
+- Fetch user's chat list
+- Update unread count
+
+#### [NEW] [storage_service.dart](file:///d:/App_Project/Flutter/messsge/lib/services/storage_service.dart)
+
+Firebase Storage service for uploading profile images.
+
+---
+
+### Phase 5: State Management (Provider)
+
+#### [NEW] [auth_provider.dart](file:///d:/App_Project/Flutter/messsge/lib/providers/auth_provider.dart)
+
+Manages authentication state:
+
+- Current user
+- Loading states
+- Error handling
+- Login/logout methods
+
+#### [NEW] [chat_provider.dart](file:///d:/App_Project/Flutter/messsge/lib/providers/chat_provider.dart)
+
+Manages chat state:
+
+- Chat list
+- Current conversation messages
+- Send message action
+- Real-time updates
+
+#### [NEW] [user_provider.dart](file:///d:/App_Project/Flutter/messsge/lib/providers/user_provider.dart)
+
+Manages user profile state and updates.
+
+---
+
+### Phase 6: Authentication Screens
+
+#### [NEW] [phone_auth_screen.dart](file:///d:/App_Project/Flutter/messsge/lib/auth/phone_auth_screen.dart)
+
+Phone authentication UI:
+
+- Phone number input field
+- Send OTP button
+- OTP verification code input
+- Verify button
+- Handles both login (existing users) and signup (new users)
+
+#### [NEW] [profile_setup_screen.dart](file:///d:/App_Project/Flutter/messsge/lib/auth/profile_setup_screen.dart)
+
+Profile setup for new users only:
+
+- Name, age, gender, date of birth fields
+- Profile picture upload
+- Complete signup button
+
+---
+
+### Phase 7: Main Application Screens
+
+#### [NEW] [chat_list_screen.dart](file:///d:/App_Project/Flutter/messsge/lib/screens/chat_list/chat_list_screen.dart)
+
+**Screen 1: Chat List**
+
+- ListView of all conversations
+- Shows last message, timestamp, unread badge
+- Search functionality
+- Pull-to-refresh
+- Navigate to chat screen on tap
+
+#### [NEW] [chat_screen.dart](file:///d:/App_Project/Flutter/messsge/lib/screens/chat_screen/chat_screen.dart)
+
+**Screen 2: Conversation**
+
+- Real-time message display
+- Message input field
+- Send button
+- User profile in app bar
+- Block/Report options in menu
+
+#### [NEW] [user_profile_screen.dart](file:///d:/App_Project/Flutter/messsge/lib/screens/profile/user_profile_screen.dart)
+
+**Screen 3: Other User Profile**
+
+- Display user details (name, age, gender, DOB, photo)
+- Block user button
+- Report user button with dialog
+
+#### [NEW] [my_profile_screen.dart](file:///d:/App_Project/Flutter/messsge/lib/screens/profile/my_profile_screen.dart)
+
+**Screen 4: My Profile & Settings**
+
+- Display current user info
+- Edit profile form
+- Change profile picture
+- Logout button
+- Delete account option
+
+---
+
+### Phase 8: Reusable Widgets
+
+#### [NEW] [message_bubble.dart](file:///d:/App_Project/Flutter/messsge/lib/widgets/message_bubble.dart)
+
+Chat message bubble with sender/receiver styling.
+
+#### [NEW] [custom_button.dart](file:///d:/App_Project/Flutter/messsge/lib/widgets/custom_button.dart)
+
+Reusable button widget with loading state.
+
+#### [NEW] [custom_text_field.dart](file:///d:/App_Project/Flutter/messsge/lib/widgets/custom_text_field.dart)
+
+Styled text input field with validation.
+
+#### [NEW] [user_avatar.dart](file:///d:/App_Project/Flutter/messsge/lib/widgets/user_avatar.dart)
+
+Circular user profile image with fallback.
+
+#### [NEW] [loading_indicator.dart](file:///d:/App_Project/Flutter/messsge/lib/widgets/loading_indicator.dart)
+
+Consistent loading spinner.
+
+---
+
+### Phase 9: Main App Entry Point
+
+#### [MODIFY] [main.dart](file:///d:/App_Project/Flutter/messsge/lib/main.dart)
+
+Complete rewrite:
+
+- Initialize Firebase
+- Set up Provider
+- Configure app theme
+- Implement routing logic (show login if not authenticated, chat list if authenticated)
+
+---
+
+### Phase 10: Firebase Configuration Files
+
+#### [NEW] [firestore.rules](file:///d:/App_Project/Flutter/messsge/firestore.rules)
+
+Firestore security rules:
+
+- Users can read/write their own profile
+- Users can read other profiles (except blocked status)
+- Users can only access chats they're part of
+- Messages are readable only by chat participants
+
+#### [NEW] [storage.rules](file:///d:/App_Project/Flutter/messsge/storage.rules)
+
+Storage security rules:
+
+- Users can upload to their own profile image path
+- Anyone can read profile images
+
+---
+
+## Verification Plan
+
+### Automated Tests
+
+> [!NOTE]
+> Since this is a new project without existing tests, we'll create basic unit tests for critical business logic.
+
+#### [NEW] [user_model_test.dart](file:///d:/App_Project/Flutter/messsge/test/models/user_model_test.dart)
+
+Test user model JSON serialization/deserialization.
+
+**Run command:**
+
+```bash
+flutter test test/models/user_model_test.dart
+```
+
+#### [NEW] [validators_test.dart](file:///d:/App_Project/Flutter/messsge/test/core/validators_test.dart)
+
+Test phone number and password validation logic.
+
+**Run command:**
+
+```bash
+flutter test test/core/validators_test.dart
+```
+
+### Manual Verification
+
+After implementation, you'll need to manually test the following flows:
+
+#### 1. **Authentication Flow**
+
+- Run app: `flutter run`
+- Test signup: Enter phone number → Receive OTP → Verify code
+- Complete profile setup with photo for new user
+- Logout
+- Test login: Enter same phone → Receive OTP → Verify code → Direct to chat list
+
+#### 2. **Chat Functionality**
+
+- Create second test account (use different phone)
+- Search for first user
+- Send messages from both accounts
+- Verify real-time message delivery
+- Check last message updates in chat list
+- Verify unread count increments
+
+#### 3. **Profile Management**
+
+- Edit profile (name, age, gender, DOB)
+- Change profile picture
+- Verify changes persist after app restart
+
+#### 4. **Block/Report Features**
+
+- Block a user from chat screen
+- Verify blocked user can't send messages
+- Report a user
+- Check report document in Firestore Console
+
+#### 5. **Account Deletion**
+
+- Delete account from settings
+- Verify user document is removed from Firestore
+- Verify authentication is cleared
+
+### Firebase Console Verification
+
+After each major feature:
+
+- Check **Firestore Database** for correct document structure
+- Check **Authentication** for registered users
+- Check **Storage** for uploaded profile images
+- Review **Security Rules** are properly applied
+
+---
+
+## Implementation Timeline
+
+1. **Phase 1-2**: Project setup and core architecture (1-2 hours)
+2. **Phase 3-4**: Models and services (2-3 hours)
+3. **Phase 5**: State management setup (1 hour)
+4. **Phase 6**: Authentication screens (2-3 hours)
+5. **Phase 7**: Main app screens (4-5 hours)
+6. **Phase 8**: Reusable widgets (1-2 hours)
+7. **Phase 9-10**: Integration and security (1-2 hours)
+
+**Total estimated time**: 12-18 hours of development
+
+---
+
+## Next Steps
+
+Once you approve this plan and complete the Firebase setup:
+
+1. I'll add all dependencies to `pubspec.yaml`
+2. Create the folder structure
+3. Implement models and services
+4. Build authentication flow
+5. Create main app screens
+6. Add security rules
+7. Guide you through testing
+
+Please review and let me know if you'd like any changes to the approach!
